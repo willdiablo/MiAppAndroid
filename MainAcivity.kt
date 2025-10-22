@@ -51,58 +51,99 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
 @Composable
-fun PantallaLogin(){
+Fun AppNavegacion(){
+    val navController = rememberNavController()
+    NavHost(navController = navController, starDestination = 'Login'){
+        composable("Login"){
+            PantallaLogin(
+                onLoginSucess = {
+                    usuario -> navController.navigate(route = "bienvenida/$usuario")
+                }
+            )
+        }
+        composable(
+            route = "bienvenida/$usuario"
+            arguments = listOf(navArgument(name="usuario"){type=NavType.StringType})
+        ){
+            backStackEntry ->
+            val usuario = backStackEntry.arguments?.getString(key = "usuario") ?:""
+            PantallaBienvenida(
+                nombre = usuario,
+                onItemClick = {
+                    mensaje ->
+                    navController.navigate(routs = "detalle/$mensaje")
+                },
+                onLogout = {
+                    navController.popBackStack(route = "Login",inclusive = false)
+                }
+            )
+            composable(
+                route = "bienvenida/{mensaje"
+                        arguments = listOf(navArgument(name="mensaje"){type=NavType.StringType})
+            ) { backStackEntry ->
+                val mensaje = backStackEntry.arguments?.getString(key = "mensaje") ?: ""
+                PantallaDetalle(
+                    mensaje = mensaje,
+                    onBack = {navController.popBackStack()}
+                )
+            }
+        }
+    }
+}
+@Composable
+fun PantallaLogin(onLoginSuccess : (string)-> Unit ){
     var usuario by remember { mutableStateOf("")}
     var password by remember {mutableStateOf("")}
     var mensaje by remember {mutableStateOf("")}
 
-    var loggedIn by remember {mutableStateOf(false)}
+//    var loggedIn by remember {mutableStateOf(false)}
+//
+//    if(loggedIn){
+//        PantallaBienvenida(usuario)
+//
+//    }else {
+//        }
 
-    if(loggedIn){
-        PantallaBienvenida(usuario)
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ){
+        Text("Iniciar Sesión",
+            style = MaterialTheme.typography.headlineMedium
+        )
 
-    }else{
-        Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ){
-            Text("Iniciar Sesión",
-                style = MaterialTheme.typography.headlineMedium
-            )
+        Spacer(modifier = Modifier.height(12.dp))
 
-            Spacer(modifier = Modifier.height(12.dp))
+        TextField(
+            value = usuario,
+            onValueChange = { usuario = it},
+            label = {Text("Ingresa tu Usuario")},
+            modifier = Modifier.fillMaxWidth()
+        )
 
-            TextField(
-                value = usuario,
-                onValueChange = { usuario = it},
-                label = {Text("Ingresa tu Usuario")},
-                modifier = Modifier.fillMaxWidth()
-            )
+        Spacer(modifier = Modifier.height(12.dp))
 
-            Spacer(modifier = Modifier.height(12.dp))
+        TextField(
+            value = password,
+            onValueChange = { password = it},
+            label = {Text("Ingresa tu Contraseña")},
+            visualTransformation = PasswordVisualTransformation(),
+            modifier = Modifier.fillMaxWidth()
+        )
 
-            TextField(
-                value = password,
-                onValueChange = { password = it},
-                label = {Text("Ingresa tu Contraseña")},
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(25.dp))
-            Button(
-                onClick = {
-                    if (usuario == "will" && password == "1245"){
-                        loggedIn = true
-                    }else{
-                        mensaje ="Usuario o Contraseña Incorrecta"
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {Text("Inicia Sesión") }
+        Spacer(modifier = Modifier.height(25.dp))
+        Button(
+            onClick = {
+                if (usuario == "will" && password == "1245"){
+                    onLoginSuccess(usuario)
+                }else{
+                    mensaje ="Usuario o Contraseña Incorrecta"
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {Text("Inicia Sesión")
 
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -114,13 +155,17 @@ fun PantallaLogin(){
 }
 
 @Composable
-fun PantallaBienvenida(nombre : String){
+fun PantallaBienvenida(
+    nombre : String
+    onItemClick : (String) -> Unit,
+    onLogout : () -> Unit
+){
 
     val mensajes = listOf(
         "Mensaje 1 : Bienvenido a la app",
         "Mensaje 2 : Revisa notificaciones",
         "Mensaje 3 : Configura tu perfil",
-        "Mensaje 4 : "
+        "Mensaje 4 : Cierre sesion al terminar"
     )
 
     Column(
@@ -181,7 +226,22 @@ fun PantallaBienvenida(nombre : String){
     }
 
 }
-
+@Composable
+fun PantallaDetalle(
+  mensaje : String,
+  onBack : () -> Unit
+){
+    Column (
+        modifier = Modifier.fillMaxSize().padding(all=24.dp),
+        verticalArragment = Arragment.Top,
+        horizontalAligment = Aligment.CenterHorizontally
+    ){
+            Text(
+                text = mensaje,
+                style = MaterialTheme.typography,bodyLarge
+            )
+    }
+}
 @Preview(showBackground = true)
 @Composable
 fun myPreview(){
